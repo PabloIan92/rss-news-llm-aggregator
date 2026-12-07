@@ -1,47 +1,46 @@
 # RSS & News Multi-Feed Aggregator for AI/RAG
 
-Fast, browserless Apify Actor that aggregates **RSS 2.0**, **RSS 1.0/RDF**, **Atom 1.0**, and **JSON Feed 1.1** streams — or auto-discovers feeds directly from website URLs — and normalizes every article into **structured JSON** and **LLM/RAG-ready Markdown** with cross-feed deduplication, keyword/recency filtering, and strict XXE + per-hop SSRF security.
+Stop maintaining fragile XML parsers, duplicate news rows, and dirty HTML chunks in your AI pipelines. This browserless Apify Actor aggregates **RSS 2.0, RSS 1.0/RDF, Atom 1.0, and JSON Feed 1.1** streams (or auto-discovers feeds from plain homepage URLs) and outputs **deduplicated JSON** and **LLM/RAG-ready Markdown** in under 60 seconds at **$0.002/feed**.
 
-Built for **AI engineers, RAG pipelines, n8n / Make / Zapier automations, MCP toolchains, market intelligence monitors, and newsroom aggregators** that need clean, deduplicated news feeds at predictable penny-scale cost (`$0.002/feed` = `$2 per 1,000 feeds`).
+Built for **AI engineers, RAG pipelines, MCP agents, n8n/Make/Zapier developers, and market intelligence teams**.
 
----
+[Run on Apify Store](https://apify.com/pabloian92/rss-news-llm-aggregator) | [GitHub Source](https://github.com/PabloIan92/rss-news-llm-aggregator)
 
-## Key Features
+## Quickstart (Copy-Paste in Under 60 Seconds)
 
-- **Universal Feed Support + Auto-Discovery:** Parses RSS 2.0, Atom 1.0, and JSON Feed 1.1 natively. Pass a plain homepage URL and the Actor automatically discovers `<link rel="alternate" type="application/rss+xml|application/atom+xml|application/feed+json">` tags.
-- **LLM & RAG-Ready Markdown (`contentMarkdown`):** Every article includes a clean Markdown document with a structured metadata header (Feed, URL, Author, Published UTC, Categories) and cleaned body prose, links, headings, lists, blockquotes, and code blocks — ready for vector stores, chunkers, and LLM context windows.
-- **Cross-Feed Deduplication (`contentHash`):** Generates a deterministic SHA-256 hash from canonical URLs (stripping `utm_*`, `fbclid`, `gclid`, and URL fragments) to eliminate duplicates across overlapping news sources.
-- **Precision Filtering:** Filter by include `keywords`, `excludeKeywords`, recency (`sinceHours`), and `maxItemsPerFeed`.
-- **Hardened Security (XXE & SSRF Safe):**
-  - XML parsed exclusively through `defusedxml` (strictly blocks DTD, XXE external entities, and billion-laughs expansion attacks).
-  - Per-hop DNS SSRF guard validates every request and redirect hop, blocking loopback, RFC 1918, CGNAT (`100.64.0.0/10`), link-local / cloud metadata (`169.254.0.0/16`), IPv6 ULA/link-local, non-HTTP(S) schemes, and embedded credentials.
-  - Streaming 5 MB byte cap per feed and optional `robots.txt` compliance (`respectRobotsTxt: true`).
-- **Fair Pay-Per-Event Billing:** Charged **`$0.002`** (`feed-processed`) **only** when a feed parses successfully with at least 1 article. Errors, 404s, empty feeds, robots-disallowed URLs, XXE payloads, and SSRF-blocked hosts cost **`$0`**.
+Run synchronously via the Apify REST API (or click **Try for free** on the [Apify Actor page](https://apify.com/pabloian92/rss-news-llm-aggregator)):
 
----
-
-## Input Example
-
-```json
-{
-  "feedUrls": [
-    "https://hnrss.org/frontpage",
-    "https://github.blog/feed/"
-  ],
-  "maxItemsPerFeed": 25,
-  "keywords": ["AI", "LLM", "Python", "security"],
-  "excludeKeywords": ["sponsored"],
-  "sinceHours": 48,
-  "deduplicate": true,
-  "outputMarkdown": true,
-  "respectRobotsTxt": true,
-  "maxConcurrency": 5
-}
+```bash
+curl -X POST "https://api.apify.com/v2/acts/pabloian92~rss-news-llm-aggregator/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "feedUrls": ["https://hnrss.org/frontpage", "https://github.blog/feed/"],
+    "maxItemsPerFeed": 25,
+    "keywords": ["AI", "LLM", "Python", "security"],
+    "excludeKeywords": ["sponsored"],
+    "sinceHours": 48,
+    "deduplicate": true,
+    "outputMarkdown": true,
+    "respectRobotsTxt": true
+  }'
 ```
 
----
+Or run via the Apify CLI:
 
-## Output Example
+```bash
+apify call pabloian92/rss-news-llm-aggregator --input='{"feedUrls":["https://hnrss.org/frontpage","https://github.blog/feed/"],"sinceHours":24,"outputMarkdown":true}'
+```
+
+## Key Capabilities
+
+- **3 feed standards + automatic feed discovery:** Parses RSS 2.0 / 1.0 (RDF), Atom 1.0, and JSON Feed 1.1 natively. Pass a plain website homepage URL and the Actor automatically discovers alternate RSS, Atom, and JSON Feed link tags.
+- **LLM & RAG-ready Markdown (`contentMarkdown`):** Every article includes a clean Markdown document with structured metadata (Feed, URL, Author, Published UTC, Categories) and cleaned body prose, links, headings, lists, blockquotes, and code blocks for vector stores and context windows.
+- **Deterministic cross-feed deduplication (`contentHash`):** Computes a SHA-256 hash from canonical URLs (stripping `utm_*`, `fbclid`, `gclid`, and URL fragments) so overlapping feeds never produce duplicate RAG chunks.
+- **Precision filtering:** Filter server-side by `keywords`, `excludeKeywords`, recency (`sinceHours`), and `maxItemsPerFeed`.
+- **Verified parser & security core:** Covered by **20 automated unit tests** (`pytest`) validating RSS/Atom/JSON Feed parsing, auto-discovery, deduplication, keyword/recency filtering, XXE rejection, and SSRF protection.
+- **Run-level `SUMMARY` KPI report:** Stores `totalFeedsRequested`, `feedsSucceeded`, `feedsFailedOrEmpty`, `totalRawItems`, `totalItemsPushed`, `duplicatesRemoved`, `chargedEvents`, and `durationMs` in the Key-Value Store under `SUMMARY`.
+
+## Sample JSON Output
 
 ```json
 {
@@ -63,32 +62,30 @@ Built for **AI engineers, RAG pipelines, n8n / Make / Zapier automations, MCP to
 }
 ```
 
-A run-level KPI summary (`totalFeedsRequested`, `feedsSucceeded`, `feedsFailedOrEmpty`, `totalRawItems`, `totalItemsPushed`, `duplicatesRemoved`, `chargedEvents`, `durationMs`, and per-feed diagnostics) is also saved in the default Key-Value Store under record **`SUMMARY`**.
-
----
-
-## Pricing (Pay-Per-Event)
+## Transparent Pay-Per-Event Pricing & ROI
 
 | Event | Price (USD) | Effective Rate | When Charged |
 | :--- | :---: | :---: | :--- |
-| `feed-processed` | **$0.002** | **$2.00 / 1,000 feeds** | Once per feed successfully parsed with ≥1 article |
-| `apify-actor-start` | $0.00005 | One-time per run | Actor initialization |
+| `feed-processed` | **$0.002** | $2.00 per 1,000 feeds | Once per feed successfully parsed with at least 1 article |
+| `apify-actor-start` | **$0.00005** | One-time per run | Actor run initialization |
 
-> **Zero-charge guarantee:** Unreachable feeds, HTTP 4xx/5xx responses, malformed XML/JSON, XXE payloads, empty feeds (0 items), `robots.txt`-disallowed paths, and SSRF-blocked URLs are never billed.
+- **Manual vs. Automated ROI:** Building and maintaining your own XXE-safe XML/Atom/JSON Feed parser, HTML-to-Markdown cleaner, URL canonicalizer, and cron runner takes days of engineering time. Polling 100 feeds daily costs **$0.20/day** (`$6/month`) with zero servers to maintain.
+- **Apify Free Tier:** Apify's free tier ($5/month platform credit) covers up to **2,450+ processed feeds per month**.
+- **Zero-charge guarantee on failures:** HTTP 4xx/5xx errors, malformed XML/JSON, XXE payloads, empty feeds (0 articles), `robots.txt`-disallowed URLs, and SSRF-blocked hosts cost **$0**.
 
----
+## Security, Zero-Credentials & Privacy
 
-## Use Cases
+- **Zero-credentials & read-only:** Reads only publicly accessible HTTP(S) RSS, Atom, JSON Feed, and website URLs. Never bypasses paywalls, logins, or access controls.
+- **XXE & SSRF hardened:** All XML is parsed exclusively through `defusedxml` (blocking DTDs, external entities, and billion-laughs expansion attacks). A per-hop DNS SSRF guard validates every request and redirect hop against loopback addresses, RFC1918 private networks, RFC 6598 CGNAT ranges, link-local and cloud metadata endpoints, IPv6 ULA/link-local ranges, non-HTTP(S) schemes, and embedded URL credentials.
+- **Streaming cap & `robots.txt` compliance:** Enforces a 5 MB streaming byte cap per feed, respects `robots.txt` by default (`respectRobotsTxt: true`), and runs statelessly with no data stored externally outside your Apify Dataset.
 
-- **RAG & Vector Database Ingestion:** Schedule hourly runs and pipe `contentMarkdown` + `contentHash` directly into Pinecone, Qdrant, pgvector, or Weaviate with zero duplicate chunks.
-- **AI Agents & MCP Servers:** Give autonomous research or market-monitoring agents live, clean, token-efficient news digests via the Apify MCP Server.
-- **n8n / Make / Zapier Workflows:** Monitor dozens of competitor blogs, security advisories, release notes, and industry RSS feeds in a single run and route keyword-matched articles to Slack, Notion, Discord, or email digests.
-- **Daily Executive Briefings:** Combine `sinceHours: 24` with `keywords` to feed only fresh, relevant articles into an LLM summarization step.
+## FAQ & Limitations
 
----
+### Does this Actor fetch full paywalled article bodies if a feed only publishes summaries?
+No. It extracts and normalizes the exact content published in the feed (`content:encoded`, `content`, `description`, `summary`) into clean `contentText` and `contentMarkdown`. It does not bypass paywalls or scrape gated article pages.
 
-## Scope & Compliance
+### How does cross-feed deduplication handle tracking parameters like `utm_source`?
+Before hashing, the Actor canonicalizes each item URL by stripping `utm_*`, `fbclid`, `gclid`, and `#` fragments, then computes a SHA-256 `contentHash`. Duplicate stories syndicated across multiple feeds are dropped automatically when `deduplicate: true`.
 
-- Processes **publicly accessible HTTP(S)** RSS, Atom, JSON Feed, and website URLs only.
-- Respects `robots.txt` by default (`respectRobotsTxt: true`).
-- Does not bypass paywalls, login walls, or access controls.
+### What happens if one feed in a 50-feed batch times out or returns invalid XML?
+The Actor isolates errors per feed, records diagnostic details in the `SUMMARY` Key-Value Store object, continues processing the remaining feeds, and charges **$0** for the failed feed.
