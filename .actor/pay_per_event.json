@@ -1,0 +1,12 @@
+{
+  "feed-processed": {
+    "eventTitle": "Feed Processed",
+    "eventDescription": "Charged once per feed successfully fetched and parsed with at least 1 article ($0.002/feed = $2 per 1,000 feeds). Zero charge on errors, empty feeds, or blocked URLs.",
+    "eventPriceUsd": 0.002
+  },
+  "apify-actor-start": {
+    "eventTitle": "Actor Start",
+    "eventDescription": "One-time actor initialization charge.",
+    "eventPriceUsd": 0.00005
+  }
+}

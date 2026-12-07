@@ -1,0 +1,77 @@
+{
+  "title": "RSS & News Multi-Feed Aggregator Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "feedUrls": {
+      "title": "Feed or Website URLs",
+      "type": "array",
+      "description": "List of RSS 2.0, Atom 1.0, JSON Feed 1.1, or website homepage URLs (auto-discovery finds feed links automatically). Private network, localhost, and authenticated URLs are blocked.",
+      "editor": "stringList",
+      "prefill": [
+        "https://hnrss.org/frontpage",
+        "https://github.blog/feed/"
+      ],
+      "default": [
+        "https://hnrss.org/frontpage",
+        "https://github.blog/feed/"
+      ]
+    },
+    "maxItemsPerFeed": {
+      "title": "Max Items per Feed",
+      "type": "integer",
+      "description": "Maximum number of normalized articles to return from each feed after filtering.",
+      "default": 25,
+      "minimum": 1,
+      "maximum": 200
+    },
+    "keywords": {
+      "title": "Include Keywords (Optional)",
+      "type": "array",
+      "description": "Case-insensitive keywords to match against article title, summary, content, or categories. When provided, only articles matching at least one keyword are kept.",
+      "editor": "stringList",
+      "default": []
+    },
+    "excludeKeywords": {
+      "title": "Exclude Keywords (Optional)",
+      "type": "array",
+      "description": "Case-insensitive keywords to exclude. Any article containing one of these terms in its title, summary, content, or categories is skipped.",
+      "editor": "stringList",
+      "default": []
+    },
+    "sinceHours": {
+      "title": "Published Within Last N Hours (Optional)",
+      "type": "integer",
+      "description": "Only return articles published within the last N hours (UTC). Leave empty or set to 0 to disable recency filtering.",
+      "minimum": 0,
+      "maximum": 8760
+    },
+    "deduplicate": {
+      "title": "Deduplicate Across Feeds",
+      "type": "boolean",
+      "description": "Remove duplicate articles appearing across multiple feeds using a canonical SHA-256 contentHash.",
+      "default": true
+    },
+    "outputMarkdown": {
+      "title": "Include LLM/RAG-Ready Markdown",
+      "type": "boolean",
+      "description": "Include a clean, metadata-enriched Markdown document (`contentMarkdown`) for every article, ready for RAG chunking, vector stores, and AI agents.",
+      "default": true
+    },
+    "respectRobotsTxt": {
+      "title": "Respect robots.txt",
+      "type": "boolean",
+      "description": "Check each target host's robots.txt before fetching feeds and skip disallowed paths.",
+      "default": true
+    },
+    "maxConcurrency": {
+      "title": "Max Concurrency",
+      "type": "integer",
+      "description": "Maximum number of feeds fetched and parsed concurrently.",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 15
+    }
+  },
+  "required": ["feedUrls"]
+}

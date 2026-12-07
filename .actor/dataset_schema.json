@@ -1,0 +1,58 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "contentHash": { "type": "string" },
+      "feedTitle": { "type": "string" },
+      "feedUrl": { "type": "string" },
+      "requestedUrl": { "type": "string" },
+      "feedFormat": { "type": "string" },
+      "title": { "type": "string" },
+      "url": { "type": "string" },
+      "author": { "type": "string" },
+      "publishedAt": { "type": ["string", "null"] },
+      "categories": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "summary": { "type": "string" },
+      "contentText": { "type": "string" },
+      "contentMarkdown": { "type": ["string", "null"] },
+      "wordCount": { "type": "integer" },
+      "readingTimeMin": { "type": "integer" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Aggregated News & Feed Articles",
+      "transformation": {
+        "fields": [
+          "publishedAt",
+          "feedTitle",
+          "title",
+          "url",
+          "author",
+          "wordCount",
+          "readingTimeMin",
+          "categories",
+          "contentHash"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "publishedAt": { "label": "Published (UTC)", "format": "date" },
+          "feedTitle": { "label": "Feed", "format": "text" },
+          "title": { "label": "Title", "format": "text" },
+          "url": { "label": "Article URL", "format": "link" },
+          "author": { "label": "Author", "format": "text" },
+          "wordCount": { "label": "Words", "format": "number" },
+          "readingTimeMin": { "label": "Read (min)", "format": "number" },
+          "categories": { "label": "Categories", "format": "array" },
+          "contentHash": { "label": "Content Hash", "format": "text" }
+        }
+      }
+    }
+  }
+}
